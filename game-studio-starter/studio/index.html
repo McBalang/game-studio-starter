@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Game Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#101216;--panel:#191d24;--line:#2b313c;--muted:#98a2b3;--text:#edf0f4;--green:#95e6b3;--amber:#ffd17d;--red:#ff8d8d;--blue:#92b9ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 40% -30%,#252c37 0,transparent 55%),var(--bg);color:var(--text);font:14px/1.45 Inter,Segoe UI,Arial,sans-serif}
+main{max-width:1440px;margin:auto;padding:26px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:12px}.mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#99efb6,#66aaff);box-shadow:0 8px 30px #66aaff30}
+h1{font-size:20px;margin:0;letter-spacing:.02em}.sub{color:var(--muted);font-size:12px}.pill{border:1px solid var(--line);background:#171b21;border-radius:999px;padding:7px 11px;color:var(--muted);font-size:12px}
+.grid{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:14px}.panel{background:linear-gradient(160deg,#1b2028,#171a20);border:1px solid var(--line);border-radius:15px;padding:17px;min-height:150px;box-shadow:0 10px 30px #0002}
+.panel.wide{grid-column:span 2}.panel.full{grid-column:1/-1}.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}.head h2{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#bac3d1;margin:0}.count{font-size:11px;color:var(--muted)}
+.empty{color:var(--muted);border:1px dashed #353d49;border-radius:10px;padding:17px;text-align:center;font-size:13px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #282e37}.row:first-child{border-top:0}.name{font-weight:600}.meta{font-size:11px;color:var(--muted);margin-top:3px}.badge{font-size:10px;text-transform:uppercase;border:1px solid #38414e;border-radius:999px;padding:3px 8px;color:var(--blue);white-space:nowrap}
+.badge.ok{color:var(--green);border-color:#315340}.badge.warn{color:var(--amber);border-color:#57472c}.badge.err{color:var(--red);border-color:#5b3333}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}.tile{overflow:hidden;border:1px solid var(--line);border-radius:10px;background:#11151a}.tile img{width:100%;height:112px;object-fit:cover;background:#232934}.tile .body{padding:9px}.tile .body .meta{overflow-wrap:anywhere}.feed{max-height:440px;overflow:auto}.foot{margin-top:18px;color:#717c8d;font-size:11px;display:flex;justify-content:space-between}
+button{background:#253142;color:#dbe7f8;border:1px solid #3b4d64;padding:8px 12px;border-radius:8px;cursor:pointer}button:hover{background:#31435a}
+@media(max-width:900px){.grid{grid-template-columns:1fr 1fr}.panel.wide{grid-column:span 2}}@media(max-width:600px){main{padding:16px}.grid{grid-template-columns:1fr}.panel.wide,.panel.full{grid-column:auto}.top{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <div class="brand"><div class="mark"></div><div><h1>GAME STUDIO</h1><div class="sub" id="project">Connecting to local project…</div></div></div>
+    <div style="display:flex;gap:8px;align-items:center"><span class="pill" id="phase">Phase —</span><span class="pill">LOCAL</span><button onclick="refresh()">Refresh</button></div>
+  </header>
+  <section class="grid">
+    <article class="panel"><div class="head"><h2>Workers</h2><span class="count" id="workerCount">0 active</span></div><div id="workers"></div></article>
+    <article class="panel"><div class="head"><h2>Needs attention</h2><span class="count" id="attentionCount">0 open</span></div><div id="attention"></div></article>
+    <article class="panel"><div class="head"><h2>Phase check</h2><span class="count">human playtest gates phase</span></div><div id="phasePanel" class="empty">Waiting for the first phase update.</div></article>
+    <article class="panel wide"><div class="head"><h2>Work feed</h2><span class="count" id="eventCount">0 updates</span></div><div id="feed" class="feed"></div></article>
+    <article class="panel"><div class="head"><h2>Recent assets</h2><span class="count" id="assetCount">0 tracked</span></div><div id="assets" class="cards"></div></article>
+    <article class="panel full"><div class="head"><h2>Screenshot wall</h2><span class="count">evidence from features, issues, and fixes</span></div><div id="shots" class="cards"></div></article>
+  </section>
+  <footer class="foot"><span id="updated">No updates yet</span><span>Local event stream · screenshot and asset evidence</span></footer>
+</main>
+<script>
+function media(path){return "/media/"+String(path||"").replaceAll("\\","/").split("/").map(encodeURIComponent).join("/")}
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function badge(status){let cls=/block|error|fail/i.test(status||"")?"err":/block|review|wait|warn/i.test(status||"")?"warn":"ok";return '<span class="badge '+cls+'">'+esc(status||"updated")+'</span>'}
+function empty(msg){return '<div class="empty">'+esc(msg)+'</div>'}
+function eventCard(e){return '<div class="row"><div><div class="name">'+esc(e.summary)+'</div><div class="meta">'+esc(e.actor)+' · '+esc(e.task||e.type)+' · '+esc(e.branch||"no branch")+'</div><div class="meta">'+esc((e.files||[]).join(", "))+'</div></div>'+badge(e.severity||e.status||e.type)+'</div>'}
+function tile(path,title,meta){let img=path?'<img src="'+media(path)+'" alt="">':'<div style="height:112px;background:linear-gradient(135deg,#222b39,#171b21)"></div>';return '<div class="tile">'+img+'<div class="body"><div class="name">'+esc(title)+'</div><div class="meta">'+esc(meta)+'</div></div></div>'}
+async function refresh(){try{let res=await fetch("/api/state",{cache:"no-store"});if(!res.ok)throw Error("API "+res.status);let d=await res.json();document.getElementById("project").textContent=d.project||"Unity project";document.getElementById("phase").textContent=d.phase||"Phase —";
+let workers=d.workers||[],events=d.events||[],assets=d.assets||[];document.getElementById("workerCount").textContent=workers.length+" workers";document.getElementById("eventCount").textContent=events.length+" updates";document.getElementById("assetCount").textContent=assets.length+" tracked";
+document.getElementById("workers").innerHTML=workers.length?workers.map(w=>'<div class="row"><div><div class="name">'+esc(w.name||w.id)+'</div><div class="meta">'+esc(w.role||"worker")+' · '+esc(w.task||"No task")+' · '+esc(w.branch||"")+'</div></div>'+badge(w.status)+'</div>').join(""):empty("No worker updates yet. Events appear here when workers report.");
+let attention=events.filter(e=>["blocker","error"].includes(e.severity)||e.type==="issue"&&/open|blocked/i.test(e.status||""));document.getElementById("attentionCount").textContent=attention.length+" open";document.getElementById("attention").innerHTML=attention.length?attention.slice(0,5).map(eventCard).join(""):empty("No blockers or failed checks reported.");
+document.getElementById("feed").innerHTML=events.length?events.slice(0,20).map(eventCard).join(""):empty("The work feed is ready for the first update.");
+document.getElementById("assets").innerHTML=assets.length?assets.slice(0,8).map(a=>tile(a.preview||a.path,a.path||"Asset",(a.kind||"asset")+" · "+(a.status||"")+" · "+(a.license||"license pending"))).join(""):empty("No assets tracked yet.");
+let shots=events.filter(e=>e.screenshot);document.getElementById("shots").innerHTML=shots.length?shots.slice(0,12).map(e=>tile(e.screenshot,e.summary,e.actor+" · "+e.type+" · "+(e.timestamp||""))).join(""):empty("Screenshots will appear when a feature, issue, or fix is reported with evidence.");
+document.getElementById("updated").textContent=events.length?"Last event: "+(events[0].timestamp||"time not recorded"):"Connected · waiting for first event";
+let phase=document.getElementById("phasePanel");phase.textContent=d.playtest||"Phase checklist and user playtest status are recorded in docs/phases.";phase.className="empty";
+}catch(e){document.getElementById("project").textContent="Studio server unavailable";document.getElementById("workers").innerHTML=empty("Start it with: python studio/server.py --project-root .");document.getElementById("updated").textContent=e.message}}
+refresh();
+</script>
+</body>
+</html>

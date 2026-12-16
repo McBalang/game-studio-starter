@@ -14,8 +14,8 @@ Example status event from PowerShell:
 
     $payload = @{
       type = "status"
-      actor = "Unity worker"
-      worker_id = "unity-01"
+      actor = "Gameplay worker"
+      worker_id = "gameplay-01"
       role = "Gameplay"
       task = "Player movement"
       branch = "worker/player-movement"
@@ -25,4 +25,3 @@ Example status event from PowerShell:
     Invoke-RestMethod -Uri "http://127.0.0.1:8765/api/events" -Method Post -ContentType "application/json" -Body $payload
 
 Use type feature, issue, or fix with a screenshot path when reporting changed behavior. Use type asset with an asset object containing path, status, source, and license.
-

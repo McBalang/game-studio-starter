@@ -15,7 +15,7 @@ A small local web dashboard gives the user a studio-floor view of worker status,
 A feature, issue, or fix event requires a screenshot path. Asset events require source and license/provenance. Build failures and blockers carry severity and a short explanation. The server rejects missing required fields.
 
 ## Current connection boundary
-The starter Studio receives local HTTP events from processes that can reach 127.0.0.1. Cloud Devin cannot reach that loopback address. Until a remote authenticated bridge is chosen, cloud workers should commit/export event data with the branch; do not claim those updates appeared live.
+The starter Studio receives local HTTP events from processes that can reach 127.0.0.1. A cloud agent cannot reach that loopback address. Until a remote authenticated bridge is chosen, cloud workers should commit/export event data with the branch; do not claim those updates appeared live.
 
 ## Local data and media
 The app stores its event history in studio/state.json. It serves only media paths inside the selected project root and binds to 127.0.0.1. Keep API keys and private credentials out of event records. The dashboard is a read-only view of project work.

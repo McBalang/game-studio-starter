@@ -16,7 +16,7 @@ EVENT_TYPES = {"feature", "issue", "fix", "status", "asset", "build", "note"}
 
 def read_state():
     if not STATE_FILE.exists():
-        return {"project": "Unnamed Unity game", "phase": "Not started", "workers": [], "events": [], "assets": []}
+        return {"project": "Unnamed game project", "phase": "Not started", "workers": [], "events": [], "assets": []}
     return json.loads(STATE_FILE.read_text(encoding="utf-8"))
 
 def write_state(state):

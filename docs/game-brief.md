@@ -1,21 +1,33 @@
 # Game brief
 
-## Confirmed
-- Engine: Unity.
-- Scope: lightweight game, mostly 3D, possibly some 2D.
-- Art: real 3D models and sprites; acquire assets with clear rights or generate them with AI.
-- Blender: agents may use Blender for modeling and asset work.
-- Music and sound: AI-generated is preferred where the tools and terms allow it.
-- Development: AI-first workflow with Git-based worker collaboration and a local progress Studio.
+Status: blank template. Do not fill these fields by guessing; update them when the user decides.
 
-## Decide before implementation depends on it
+## Identity
 - Title:
 - Genre and one-sentence pitch:
 - Core player action:
-- Target platform:
-- Input devices:
-- Visual references and art style:
-- Audio mood:
-- Unity editor version:
+- Target experience or session length:
+- Intended audience:
 
-Do not fill these in by guessing. Update this brief when the user decides.
+## Technology
+- Engine or framework:
+- Exact engine/framework/editor version:
+- Primary language(s):
+- 2D, 3D, hybrid, or undecided:
+- Target platform(s):
+- Input device(s):
+- Multiplayer or networking requirements:
+
+## Creative direction
+- Visual references and art style:
+- Audio mood and music/SFX direction:
+- Asset production approach: original / licensed / AI-assisted / mixed / undecided
+- Important technical or content constraints:
+
+## Workflow
+- Agent/worker hosting: local / cloud / mixed / undecided
+- Repository visibility: private unless the user says otherwise
+- Release or distribution target:
+
+## Confirmed constraints
+None yet. Record only user-approved constraints here.
